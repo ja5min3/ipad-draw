@@ -61,7 +61,7 @@ summary .n::after{content:"＋";margin-left:12px;color:var(--blue)}details[open]
 .seg [aria-pressed=true]{background:var(--card);font-weight:600}
 .sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px;font-size:16px}
 input[type=range]{width:100%;height:44px;accent-color:var(--btn)}
-.sheet{margin-top:18px}.sheet summary{padding:14px 18px}.sheet strong{font-size:18px}.sheet img{display:block;width:100%;height:auto;border-radius:0 0 20px 20px}
+.sheet{margin-top:18px}.sheet summary{padding:14px 18px}.sheet strong{font-size:18px}.sheet p{padding:0 18px 14px;font-size:16px}.sheet img{display:block;width:100%;height:auto;border-radius:0 0 20px 20px}
 .txt{padding:0 24px 22px}.txt li{margin:8px 0}.txt ul,.txt ol{padding-left:1.3em}.txt small{color:var(--soft);font-size:15px;display:block}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .k{stroke:var(--k);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.kf{stroke:var(--k);fill:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
@@ -207,12 +207,12 @@ const L=[
 ].map(([g,t,w,s,c,x,d])=>({g,t,w,s,c,x,d}));
 
 /* 進度：先存這台裝置，wait 記著還沒送上雲端的，連上後自動補存 */
-const SHEET={1:'sheets/01.png'};
+const SHEET={1:'sheets/01.png?v=3'};
 let done={},wait={},cur=0,store=null,busy=0,kept=true;const N=L.length,KEY='draw30';try{done=JSON.parse(localStorage.getItem(KEY))||{};wait=JSON.parse(localStorage.getItem(KEY+'w'))||{...done}}catch(e){}
 const first=()=>{const i=L.findIndex((_,i)=>!done[i+1]);return i<0?N-1:i},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'w',JSON.stringify(wait));kept=true}catch(e){kept=false}};
 const show=i=>{cur=i;const l=L[i],n=i+1;$('#pic').innerHTML=svg(l.d(),l.t+'的示範圖');$('#where').textContent=`${i===first()&&!done[n]?'下一次要練的　':''}第 ${n} 次，共 ${N} 次　階段 ${l.g+1}：${G[l.g][0]}`;$('#ttl').textContent=l.t;$('#why').textContent=l.w;
 $('#steps').innerHTML=l.s.map(s=>`<li><b>${s[0]} 分鐘</b><span>${s[1]}</span></li>`).join('');$('#ck').innerHTML='<b>過關標準：</b>'+l.c;$('#bad').innerHTML='<b>常見問題：</b>'+l.x;
-$('#sheet').innerHTML=SHEET[n]?`<details class="sheet"><summary><div><strong>練習紙</strong><span>長按圖片存到照片，再放進 Procreate 直接畫</span></div><span class="n"></span></summary><img src="${SHEET[n]}" width="2048" height="2048" loading="lazy" alt="第 ${n} 次的練習紙"></details>`:'';
+$('#sheet').innerHTML=SHEET[n]?`<details class="sheet"><summary><div><strong>練習紙</strong><span>插入 Procreate，直接在上面畫</span></div><span class="n"></span></summary><p>長按圖片，存到照片。在 Procreate 開正方形畫布，插入這張圖，在上面新增一層，再照紙上的 1 到 4 做。藍點已經標好，不用自己點。</p><img src="${SHEET[n]}" width="2048" height="2048" loading="lazy" alt="第 ${n} 次的練習紙"></details>`:'';
 $('#go').textContent=done[n]?'已完成，點一下取消':'這次練完了';$('#go').classList.toggle('un',!!done[n]);$('#prev').disabled=!i;$('#next').disabled=i===N-1};
 $('#stages').innerHTML=G.map((g,j)=>`<details><summary><div><strong>${j+1}. ${g[0]}</strong><span>${g[1]}。過關標準：${g[2]}。</span></div><span class="n" data-g="${j}"></span></summary><ul class="list">${L.map((l,i)=>l.g===j?`<li><a href="#s${i+1}" data-i="${i+1}"><div class="paper">${svg(l.d(),'')}</div><p>${i+1}. ${l.t}<small></small></p></a></li>`:'').join('')}</ul></details>`).join('');
 const marks=()=>{document.querySelectorAll('[data-i]').forEach(a=>{const d=!!done[a.dataset.i];a.classList.toggle('did',d);a.querySelector('small').textContent=d?'已完成':'15 分鐘'});document.querySelectorAll('[data-g]').forEach(e=>{const it=L.map((l,i)=>[l.g,i+1]).filter(x=>x[0]==e.dataset.g);e.textContent=it.filter(x=>done[x[1]]).length+' / '+it.length})};
